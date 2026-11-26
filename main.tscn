@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://cdnd0xwntu0pr"]
+
+[ext_resource type="PackedScene" uid="uid://c0w3ta3pom2pt" path="res://player.tscn" id="1_ig7tw"]
+[ext_resource type="Script" path="res://main.gd" id="2_main"]
+[ext_resource type="AudioStream" path="res://media/sounds/Mash_background.wav" id="3_music"]
+[ext_resource type="AudioStream" path="res://media/sounds/shot.wav" id="4_shot"]
+[ext_resource type="AudioStream" path="res://media/sounds/kaplya.wav" id="5_drop"]
+[ext_resource type="AudioStream" path="res://media/sounds/mob_death.wav" id="6_enemy"]
+[ext_resource type="AudioStream" path="res://media/sounds/lose.wav" id="7_lose"]
+
+[node name="Main" type="Node2D" unique_id=1416542627]
+script = ExtResource("2_main")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="Player" parent="." unique_id=1163018834 instance=ExtResource("1_ig7tw")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_music")
+volume_db = -16.0
+
+[node name="ShotSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_shot")
+volume_db = -6.0
+
+[node name="DropSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_drop")
+volume_db = -6.0
+
+[node name="EnemyDeathSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_enemy")
+volume_db = -6.0
+max_polyphony = 4
+
+[node name="LoseSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_lose")
+volume_db = -6.0
