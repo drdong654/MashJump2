@@ -1,11 +1,14 @@
 extends Node2D
 
+@export var test_mode := false
+
 const BACKGROUND: Texture2D = preload("res://media/map_1/background.png")
 const DROP_SCENE = preload("res://world/drop.tscn")
 const DROP_SPLASH_SCENE = preload("res://world/drop_splash.tscn")
 const ENEMY_SCENE = preload("res://world/enemy.tscn")
 const PROJECTILE_SCENE = preload("res://world/projectile.tscn")
 const SETTINGS = preload("res://menu/settings.gd")
+const HEIGHT_RULES = preload("res://systems/height_rules.gd")
 
 @onready var player: CharacterBody2D = $Player
 @onready var camera: Camera2D = $Camera2D
@@ -24,6 +27,7 @@ var start_y := 0.0
 var best_y := 0.0
 var drop_count := 0
 var game_over := false
+var web_music_started := false
 
 func _ready() -> void:
 	randomize()
@@ -48,7 +52,10 @@ func _ready() -> void:
 	best_y = start_y
 	generator.enemy_requested.connect(_create_enemy)
 	generator.drop_requested.connect(_create_drop)
-	generator.initialize(screen_size)
+	if test_mode:
+		generator.initialize_test_level(screen_size, start_y)
+	else:
+		generator.initialize(screen_size, start_y)
 	pause_ui.pause_changed.connect(_on_pause_changed)
 	_update_score()
 	get_viewport().size_changed.connect(_on_viewport_resized)
@@ -63,13 +70,19 @@ func _physics_process(_delta: float) -> void:
 	if player.position.y < camera.position.y - screen_size.y * 0.1:
 		camera.position.y = player.position.y + screen_size.y * 0.1
 	best_y = minf(best_y, player.position.y)
-	generator.generate_above(camera.position.y - screen_size.y * 0.5)
+	if not test_mode:
+		generator.generate_above(camera.position.y - screen_size.y * 0.5)
 	_remove_old_objects()
 	_update_score()
 	if player.position.y > camera.position.y + screen_size.y * 0.5:
 		_end_game()
 
 func _input(event: InputEvent) -> void:
+	if OS.has_feature("web") and not web_music_started:
+		if (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey) and event.is_pressed():
+			web_music_started = true
+			$Music.stop()
+			$Music.play()
 	if not game_over:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -84,7 +97,7 @@ func _resize_background() -> void:
 	background_sprite.scale = Vector2.ONE * scale_factor
 
 func _update_score() -> void:
-	var height_score := maxi(0, int((start_y - best_y) / 10.0))
+	var height_score := int(HEIGHT_RULES.meters_from_y(start_y, best_y))
 	hud.update_score(drop_count, height_score)
 
 func _create_drop(x: float, y: float) -> void:
@@ -173,7 +186,7 @@ func _end_game() -> void:
 		enemy.set_physics_process(false)
 	for projectile in projectiles:
 		projectile.set_physics_process(false)
-	game_over_ui.show_game_over(drop_count)
+	game_over_ui.show_game_over(drop_count, int(HEIGHT_RULES.meters_from_y(start_y, best_y)))
 
 func _on_viewport_resized() -> void:
 	screen_size = get_viewport_rect().size

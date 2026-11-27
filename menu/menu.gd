@@ -12,6 +12,7 @@ var menu_animation: Node2D
 var settings_panel: Control
 var music: AudioStreamPlayer
 var click_sound: AudioStreamPlayer
+var web_music_started := false
 
 
 func _ready() -> void:
@@ -29,7 +30,8 @@ func _ready() -> void:
 	music.stream = loop_stream
 	music.volume_db = SETTINGS.music_volume()
 	add_child(music)
-	music.play()
+	if not OS.has_feature("web"):
+		music.play()
 	click_sound = AudioStreamPlayer.new()
 	click_sound.stream = CLICK
 	add_child(click_sound)
@@ -37,9 +39,19 @@ func _ready() -> void:
 	_add_button("Play", "button_play", 365.0, _play)
 	_add_button("Settings", "button_settings", 458.0, _open_settings)
 	_add_button("Exit", "button_exit", 551.0, _exit_game)
+	_add_admin_button()
 	_create_settings_panel()
 	_resize_stage()
 	get_viewport().size_changed.connect(_resize_stage)
+
+
+func _input(event: InputEvent) -> void:
+	if not OS.has_feature("web") or web_music_started:
+		return
+	if (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey) and event.is_pressed():
+		web_music_started = true
+		music.stop()
+		music.play()
 
 
 func _add_button(button_name: String, image_name: String, y: float, callback: Callable) -> void:
@@ -52,6 +64,17 @@ func _add_button(button_name: String, image_name: String, y: float, callback: Ca
 	button.texture_normal = load("res://menu/images/%s.png" % image_name)
 	button.texture_pressed = load("res://menu/images/%s_pressed.png" % image_name)
 	button.pressed.connect(callback)
+	stage.add_child(button)
+
+
+func _add_admin_button() -> void:
+	var button := Button.new()
+	button.name = "Admin"
+	button.text = "[admin]"
+	button.position = Vector2(370, 676)
+	button.size = Vector2(96, 32)
+	button.add_theme_font_size_override("font_size", 16)
+	button.pressed.connect(_open_test_level)
 	stage.add_child(button)
 
 
@@ -113,7 +136,7 @@ func _create_settings_panel() -> void:
 	controls_card.add_child(controls_title)
 	var controls_text := Label.new()
 	controls_text.name = "ControlsText"
-	controls_text.text = "◀ / ▶ — ходьба\n▲ — прыжок\n✦ — выстрел\nДомик вверху — пауза" if OS.has_feature("mobile") else "A/D или ←/→ — ходьба\nW или ↑ — прыжок\nПробел — выстрел\nEsc — пауза"
+	controls_text.text = "◀ / ▶ — ходьба\n▲ — прыжок\n● — атака\nДомик вверху — пауза" if OS.has_feature("mobile") or (OS.has_feature("web") and DisplayServer.is_touchscreen_available()) else "A/D или ←/→ — ходьба\nW или ↑ — прыжок\nПробел — выстрел\nEsc — пауза"
 	controls_text.position = Vector2(20, 65)
 	controls_text.size = Vector2(330, 150)
 	controls_text.add_theme_font_size_override("font_size", 20)
@@ -144,12 +167,18 @@ func _play() -> void:
 	get_tree().change_scene_to_file("res://main.tscn")
 
 
+func _open_test_level() -> void:
+	click_sound.play()
+	await get_tree().create_timer(0.12).timeout
+	get_tree().change_scene_to_file("res://test_level.tscn")
+
+
 func _open_settings() -> void:
 	click_sound.play()
 	menu_animation.hide()
 	menu_animation.set_process(false)
 	settings_panel.show()
-	for name in ["Play", "Settings", "Exit"]:
+	for name in ["Play", "Settings", "Exit", "Admin"]:
 		stage.get_node(name).hide()
 
 
@@ -158,7 +187,7 @@ func _close_settings() -> void:
 	settings_panel.hide()
 	menu_animation.show()
 	menu_animation.set_process(true)
-	for name in ["Play", "Settings", "Exit"]:
+	for name in ["Play", "Settings", "Exit", "Admin"]:
 		stage.get_node(name).show()
 
 

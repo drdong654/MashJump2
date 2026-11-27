@@ -15,7 +15,7 @@ var enabled := true
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	overlay.hide()
-	home_button.visible = OS.has_feature("mobile")
+	home_button.visible = OS.has_feature("mobile") or (OS.has_feature("web") and DisplayServer.is_touchscreen_available())
 	resume_button.pressed.connect(resume)
 	menu_button.pressed.connect(_go_to_menu)
 	home_button.pressed.connect(pause)
@@ -50,7 +50,7 @@ func resume() -> void:
 		return
 	get_tree().paused = false
 	overlay.hide()
-	home_button.visible = OS.has_feature("mobile")
+	home_button.visible = OS.has_feature("mobile") or (OS.has_feature("web") and DisplayServer.is_touchscreen_available())
 	resume_button.release_focus()
 	pause_changed.emit(false)
 

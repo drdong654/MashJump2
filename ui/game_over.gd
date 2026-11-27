@@ -12,8 +12,8 @@ func resize(view_size: Vector2) -> void:
 	$Panel/Message.size = view_size
 
 
-func show_game_over(drops: int) -> void:
-	$Panel/Message.text = "Игра окончена\nСобрано капель: %d\n\nR / Пробел / касание — заново" % drops
+func show_game_over(drops: int, height_meters: int) -> void:
+	$Panel/Message.text = "Игра окончена\nКапли: %d\nВысота: %d м\n\nR / Пробел / касание — заново" % [drops, height_meters]
 	$Panel.visible = true
 
 

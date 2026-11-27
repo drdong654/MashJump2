@@ -7,6 +7,7 @@ extends RefCounted
 const PATTERNS := [
 	{
 		"name": "stairs",
+		"difficulty": 0,
 		"levels": [
 			{"gap": 180.0, "lanes": [0.0]},
 			{"gap": 185.0, "lanes": [0.8]},
@@ -16,6 +17,7 @@ const PATTERNS := [
 	},
 	{
 		"name": "zigzag",
+		"difficulty": 0,
 		"levels": [
 			{"gap": 180.0, "lanes": [0.0]},
 			{"gap": 185.0, "lanes": [-1.0]},
@@ -25,6 +27,7 @@ const PATTERNS := [
 	},
 	{
 		"name": "precision",
+		"difficulty": 1,
 		"levels": [
 			{"gap": 180.0, "lanes": [0.0]},
 			{"gap": 190.0, "lanes": [-0.8], "small": true},
@@ -35,7 +38,7 @@ const PATTERNS := [
 	},
 	{
 		"name": "fork",
-		"weight": 2,
+		"difficulty": 2,
 		"levels": [
 			{"gap": 180.0, "lanes": [0.0]},
 			{"gap": 185.0, "lanes": [-1.0, 1.0], "breakable_lanes": [1], "drop_lanes": [1]},
@@ -45,6 +48,7 @@ const PATTERNS := [
 	},
 	{
 		"name": "tunnel",
+		"difficulty": 1,
 		"levels": [
 			{"gap": 185.0, "lanes": [0.0]},
 			{"gap": 200.0, "lanes": [0.4], "small": true},
@@ -54,7 +58,7 @@ const PATTERNS := [
 	},
 	{
 		"name": "challenge",
-		"weight": 2,
+		"difficulty": 3,
 		"levels": [
 			{"gap": 180.0, "lanes": [0.0]},
 			{"gap": 205.0, "lanes": [1.0], "small": true},
@@ -64,7 +68,7 @@ const PATTERNS := [
 	},
 	{
 		"name": "crumbling_stairs",
-		"weight": 2,
+		"difficulty": 1,
 		"levels": [
 			{"gap": 180.0, "lanes": [0.0]},
 			{"gap": 180.0, "lanes": [0.8], "breakable": true},
@@ -75,7 +79,7 @@ const PATTERNS := [
 	},
 	{
 		"name": "fragile_fork",
-		"weight": 2,
+		"difficulty": 2,
 		"levels": [
 			{"gap": 180.0, "lanes": [0.0]},
 			{"gap": 180.0, "lanes": [-1.0, 1.0], "breakable": true},
@@ -85,12 +89,33 @@ const PATTERNS := [
 	},
 	{
 		"name": "unstable_zigzag",
-		"weight": 2,
+		"difficulty": 2,
 		"levels": [
 			{"gap": 180.0, "lanes": [0.0]},
 			{"gap": 185.0, "lanes": [-1.0], "breakable": true},
 			{"gap": 185.0, "lanes": [1.0]},
 			{"gap": 185.0, "lanes": [-1.0], "breakable": true},
+			{"gap": 180.0, "lanes": [0.0]},
+		],
+	},
+	{
+		"name": "spring_launch",
+		"difficulty": 1,
+		"levels": [
+			{"gap": 180.0, "lanes": [0.0]},
+			{"gap": 180.0, "lanes": [0.0], "spring": true},
+			{"gap": 260.0, "lanes": [0.0]},
+			{"gap": 180.0, "lanes": [0.8]},
+			{"gap": 180.0, "lanes": [0.0]},
+		],
+	},
+	{
+		"name": "moving_crossing",
+		"difficulty": 1,
+		"levels": [
+			{"gap": 180.0, "lanes": [0.0]},
+			{"gap": 185.0, "lanes": [0.0], "moving": true},
+			{"gap": 180.0, "lanes": [0.8]},
 			{"gap": 180.0, "lanes": [0.0]},
 		],
 	},

@@ -3,7 +3,8 @@ extends CanvasLayer
 
 
 func _ready() -> void:
-	$Help.text = "◀ ▶ — ходьба   ▲ — прыжок   ✦ — выстрел" if OS.has_feature("mobile") else "A/D, ←/→ — ходьба   W/↑ — прыжок   Пробел — выстрел"
+	$Help.visible = not (OS.has_feature("mobile") or (OS.has_feature("web") and DisplayServer.is_touchscreen_available()))
+	$Help.text = "A/D, ←/→ — ходьба   W/↑ — прыжок   Пробел — выстрел"
 	resize(get_viewport().get_visible_rect().size)
 
 
@@ -12,4 +13,4 @@ func resize(view_size: Vector2) -> void:
 
 
 func update_score(drops: int, height: int) -> void:
-	$Score.text = "Капли: %d    Высота: %d" % [drops, height]
+	$Score.text = "Капли: %d    Высота: %d м" % [drops, height]
