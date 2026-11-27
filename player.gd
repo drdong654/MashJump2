@@ -3,7 +3,7 @@ extends CharacterBody2D
 
 signal shot(origin: Vector2)
 
-const SPEED := 260.0
+const SPEED := 300.0
 const JUMP_SPEED := -720.0
 const FALL_GRAVITY_MULTIPLIER := 1.45
 const SHOT_COOLDOWN := 1.0
@@ -32,7 +32,7 @@ func _physics_process(delta: float) -> void:
 	shot_cooldown_remaining = maxf(0.0, shot_cooldown_remaining - delta)
 	if (Input.is_action_pressed("player_shoot") or touch_shoot) and shot_cooldown_remaining <= 0.0:
 		shot_cooldown_remaining = SHOT_COOLDOWN
-		shot.emit(global_position + Vector2(0.0, -60.0))
+		shot.emit(global_position + Vector2(0.0, -48.0))
 	var jump_pressed := Input.is_action_just_pressed("player_jump") or (touch_jump and not touch_jump_was_held)
 	touch_jump_was_held = touch_jump
 	if jump_pressed and is_on_floor():
@@ -51,10 +51,15 @@ func _physics_process(delta: float) -> void:
 	was_falling = velocity.y > 0.0
 	stomp_grace = 0.12 if was_falling else maxf(0.0, stomp_grace - delta)
 	move_and_slide()
-	if position.x < -55.0:
-		position.x = arena_width + 55.0
-	elif position.x > arena_width + 55.0:
-		position.x = -55.0
+	if is_on_floor():
+		for index in get_slide_collision_count():
+			var collision := get_slide_collision(index)
+			if collision.get_normal().dot(up_direction) > 0.7 and collision.get_collider() is BreakablePlatform:
+				collision.get_collider().start_breaking()
+	if position.x < -44.0:
+		position.x = arena_width + 44.0
+	elif position.x > arena_width + 44.0:
+		position.x = -44.0
 
 	if not is_on_floor():
 		sprite.texture = (JUMP_LEFT if facing < 0.0 else JUMP_RIGHT) if velocity.y < 0.0 else FALL

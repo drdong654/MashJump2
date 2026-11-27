@@ -2,6 +2,7 @@ extends Node2D
 
 const BACKGROUND: Texture2D = preload("res://media/map_1/background.png")
 const DROP_SCENE = preload("res://world/drop.tscn")
+const DROP_SPLASH_SCENE = preload("res://world/drop_splash.tscn")
 const ENEMY_SCENE = preload("res://world/enemy.tscn")
 const PROJECTILE_SCENE = preload("res://world/projectile.tscn")
 const SETTINGS = preload("res://menu/settings.gd")
@@ -40,7 +41,7 @@ func _ready() -> void:
 	game_over_ui.resize(screen_size)
 	camera.position = screen_size * 0.5
 	camera.make_current()
-	player.position = Vector2(screen_size.x * 0.5, screen_size.y - 145.0)
+	player.position = Vector2(screen_size.x * 0.5, screen_size.y - 135.0)
 	player.arena_width = screen_size.x
 	player.shot.connect(_create_projectile)
 	start_y = player.position.y
@@ -65,7 +66,7 @@ func _physics_process(_delta: float) -> void:
 	generator.generate_above(camera.position.y - screen_size.y * 0.5)
 	_remove_old_objects()
 	_update_score()
-	if player.position.y > camera.position.y + screen_size.y * 0.5 + 80.0:
+	if player.position.y > camera.position.y + screen_size.y * 0.5:
 		_end_game()
 
 func _input(event: InputEvent) -> void:
@@ -134,17 +135,20 @@ func _on_projectile_hit(area: Area2D, projectile: Area2D) -> void:
 	$EnemyDeathSound.play()
 
 func _on_drop_collected(body: Node2D, drop: Area2D) -> void:
-	if game_over or body != player:
+	if game_over or body != player or not drops.has(drop):
 		return
 	drop_count += 1
 	drops.erase(drop)
+	var splash: Sprite2D = DROP_SPLASH_SCENE.instantiate()
+	add_child(splash)
+	splash.global_position = drop.global_position
 	drop.queue_free()
 	$DropSound.play()
 	_update_score()
 
 func _remove_old_objects() -> void:
 	var bottom_limit := camera.position.y + screen_size.y * 0.5 + 220.0
-	generator.remove_below(bottom_limit)
+	generator.remove_below(camera.position.y + screen_size.y * 0.5 + 44.0)
 	for index in range(drops.size() - 1, -1, -1):
 		if drops[index].position.y > bottom_limit:
 			drops[index].queue_free()

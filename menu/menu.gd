@@ -4,8 +4,11 @@ const SETTINGS = preload("res://menu/settings.gd")
 const ANIMATION = preload("res://menu/menu_animation.tscn")
 const MUSIC = preload("res://media/sounds/Mash_background.wav")
 const CLICK = preload("res://menu/sound_menu/klick.wav")
+const MENU_BUTTON = preload("res://ui/pause/images/button_menu.png")
+const MENU_BUTTON_PRESSED = preload("res://ui/pause/images/button_menu_pressed.png")
 
 var stage: Control
+var menu_animation: Node2D
 var settings_panel: Control
 var music: AudioStreamPlayer
 var click_sound: AudioStreamPlayer
@@ -16,7 +19,8 @@ func _ready() -> void:
 	stage.name = "Stage"
 	stage.size = Vector2(480, 720)
 	add_child(stage)
-	stage.add_child(ANIMATION.instantiate())
+	menu_animation = ANIMATION.instantiate()
+	stage.add_child(menu_animation)
 
 	music = AudioStreamPlayer.new()
 	var loop_stream := MUSIC.duplicate() as AudioStreamWAV
@@ -54,33 +58,75 @@ func _add_button(button_name: String, image_name: String, y: float, callback: Ca
 func _create_settings_panel() -> void:
 	settings_panel = Control.new()
 	settings_panel.name = "SettingsPanel"
-	settings_panel.position = Vector2(55, 350)
-	settings_panel.size = Vector2(370, 245)
+	settings_panel.size = Vector2(480, 720)
 	settings_panel.visible = false
 	stage.add_child(settings_panel)
-	var background := ColorRect.new()
-	background.color = Color(0.10, 0.06, 0.21, 0.94)
-	background.size = settings_panel.size
+	var background := Sprite2D.new()
+	background.name = "Background"
+	background.texture = preload("res://menu/images/background.png")
+	background.position = Vector2(240, 360)
+	background.scale = Vector2.ONE * 0.46875
 	settings_panel.add_child(background)
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.02, 0.09, 0.35)
+	shade.size = settings_panel.size
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	settings_panel.add_child(shade)
+	var heading := Label.new()
+	heading.text = "Настройки"
+	heading.position = Vector2(55, 62)
+	heading.add_theme_font_size_override("font_size", 36)
+	settings_panel.add_child(heading)
+	var music_card := ColorRect.new()
+	music_card.name = "MusicCard"
+	music_card.position = Vector2(55, 150)
+	music_card.size = Vector2(370, 130)
+	music_card.color = Color(0.12, 0.07, 0.23, 0.90)
+	music_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	settings_panel.add_child(music_card)
 	var title := Label.new()
 	title.text = "Музыка"
-	title.position = Vector2(32, 28)
+	title.position = Vector2(20, 15)
 	title.add_theme_font_size_override("font_size", 28)
-	settings_panel.add_child(title)
+	music_card.add_child(title)
 	var slider := HSlider.new()
 	slider.name = "MusicVolume"
-	slider.position = Vector2(32, 94)
-	slider.size = Vector2(306, 36)
+	slider.position = Vector2(20, 72)
+	slider.size = Vector2(330, 36)
 	slider.min_value = -40.0
 	slider.max_value = -6.0
 	slider.step = 1.0
 	slider.value = SETTINGS.music_volume()
 	slider.value_changed.connect(_set_music_volume)
-	settings_panel.add_child(slider)
-	var close := Button.new()
-	close.text = "Назад"
-	close.position = Vector2(116, 162)
-	close.size = Vector2(138, 48)
+	music_card.add_child(slider)
+	var controls_card := ColorRect.new()
+	controls_card.name = "ControlsCard"
+	controls_card.position = Vector2(55, 310)
+	controls_card.size = Vector2(370, 230)
+	controls_card.color = Color(0.12, 0.07, 0.23, 0.90)
+	controls_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	settings_panel.add_child(controls_card)
+	var controls_title := Label.new()
+	controls_title.text = "Управление"
+	controls_title.position = Vector2(20, 15)
+	controls_title.add_theme_font_size_override("font_size", 28)
+	controls_card.add_child(controls_title)
+	var controls_text := Label.new()
+	controls_text.name = "ControlsText"
+	controls_text.text = "◀ / ▶ — ходьба\n▲ — прыжок\n✦ — выстрел\nДомик вверху — пауза" if OS.has_feature("mobile") else "A/D или ←/→ — ходьба\nW или ↑ — прыжок\nПробел — выстрел\nEsc — пауза"
+	controls_text.position = Vector2(20, 65)
+	controls_text.size = Vector2(330, 150)
+	controls_text.add_theme_font_size_override("font_size", 20)
+	controls_text.add_theme_constant_override("line_spacing", 8)
+	controls_card.add_child(controls_text)
+	var close := TextureButton.new()
+	close.name = "MenuButton"
+	close.position = Vector2(95, 570)
+	close.size = Vector2(290, 96)
+	close.ignore_texture_size = true
+	close.stretch_mode = TextureButton.STRETCH_SCALE
+	close.texture_normal = MENU_BUTTON
+	close.texture_pressed = MENU_BUTTON_PRESSED
 	close.pressed.connect(_close_settings)
 	settings_panel.add_child(close)
 
@@ -100,6 +146,8 @@ func _play() -> void:
 
 func _open_settings() -> void:
 	click_sound.play()
+	menu_animation.hide()
+	menu_animation.set_process(false)
 	settings_panel.show()
 	for name in ["Play", "Settings", "Exit"]:
 		stage.get_node(name).hide()
@@ -108,6 +156,8 @@ func _open_settings() -> void:
 func _close_settings() -> void:
 	click_sound.play()
 	settings_panel.hide()
+	menu_animation.show()
+	menu_animation.set_process(true)
 	for name in ["Play", "Settings", "Exit"]:
 		stage.get_node(name).show()
 

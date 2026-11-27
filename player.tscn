@@ -5,14 +5,14 @@
 [ext_resource type="AudioStream" path="res://media/sounds/jump.wav" id="3_jump"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g2j3a"]
-radius = 31.0
-height = 100.0
+radius = 25.0
+height = 80.0
 
 [node name="Player" type="CharacterBody2D" unique_id=1163018834]
 script = ExtResource("1_onrkg")
 
 [node name="Idle" type="Sprite2D" parent="." unique_id=1328475476]
-scale = Vector2(0.1, 0.1)
+scale = Vector2(0.08, 0.08)
 texture = ExtResource("1_4flbx")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1315940559]

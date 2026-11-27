@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/drop_splash.gd" id="1"]
+[ext_resource type="Texture2D" path="res://media/collectibles/water_drop_splash.png" id="2"]
+
+[node name="DropSplash" type="Sprite2D"]
+texture_filter = 1
+scale = Vector2(0.05, 0.05)
+texture = ExtResource("2")
+script = ExtResource("1")
