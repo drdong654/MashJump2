@@ -1,0 +1,31 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/touch_controls.gd" id="1"]
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 1
+script = ExtResource("1")
+
+[node name="Left" type="Label" parent="."]
+mouse_filter = 2
+text = "◀"
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 44
+
+[node name="Jump" type="Label" parent="."]
+mouse_filter = 2
+text = "▲"
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 44
+
+[node name="Right" type="Label" parent="."]
+mouse_filter = 2
+text = "▶"
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 44
+
+[node name="Shoot" type="Label" parent="."]
+mouse_filter = 2
+text = "✦"
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 44

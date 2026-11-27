@@ -7,9 +7,33 @@
 [ext_resource type="AudioStream" path="res://media/sounds/kaplya.wav" id="5_drop"]
 [ext_resource type="AudioStream" path="res://media/sounds/mob_death.wav" id="6_enemy"]
 [ext_resource type="AudioStream" path="res://media/sounds/lose.wav" id="7_lose"]
+[ext_resource type="Script" path="res://systems/platform_generator.gd" id="8_generator"]
+[ext_resource type="Texture2D" path="res://media/map_1/background.png" id="9_background"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="11_touch"]
+[ext_resource type="PackedScene" path="res://ui/game_over.tscn" id="12_game_over"]
+[ext_resource type="PackedScene" path="res://ui/pause/pause.tscn" id="13_pause"]
 
 [node name="Main" type="Node2D" unique_id=1416542627]
 script = ExtResource("2_main")
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Sprite2D" type="Sprite2D" parent="Background"]
+texture_filter = 1
+texture = ExtResource("9_background")
+
+[node name="PlatformGenerator" type="Node2D" parent="."]
+script = ExtResource("8_generator")
+
+[node name="HUD" parent="." instance=ExtResource("10_hud")]
+
+[node name="TouchControls" parent="." instance=ExtResource("11_touch")]
+
+[node name="GameOver" parent="." instance=ExtResource("12_game_over")]
+
+[node name="Pause" parent="." instance=ExtResource("13_pause")]
 
 [node name="Camera2D" type="Camera2D" parent="."]
 

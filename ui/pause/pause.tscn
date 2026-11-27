@@ -1,0 +1,60 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://ui/pause/pause.gd" id="1"]
+[ext_resource type="Shader" path="res://ui/pause/blur.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://ui/pause/images/button_resume.png" id="3"]
+[ext_resource type="Texture2D" path="res://ui/pause/images/button_resume_pressed.png" id="4"]
+[ext_resource type="Texture2D" path="res://ui/pause/images/button_menu.png" id="5"]
+[ext_resource type="Texture2D" path="res://ui/pause/images/button_menu_pressed.png" id="6"]
+[ext_resource type="Texture2D" path="res://ui/pause/images/icon_home.png" id="7"]
+[ext_resource type="Texture2D" path="res://ui/pause/images/icon_home_pressed.png" id="8"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+shader = ExtResource("2")
+
+[node name="Pause" type="CanvasLayer"]
+layer = 3
+process_mode = 3
+script = ExtResource("1")
+
+[node name="Overlay" type="ColorRect" parent="."]
+material = SubResource("1")
+mouse_filter = 0
+color = Color(1, 1, 1, 1)
+
+[node name="Buttons" type="Control" parent="Overlay"]
+custom_minimum_size = Vector2(300, 220)
+layout_mode = 0
+offset_right = 300.0
+offset_bottom = 220.0
+
+[node name="Resume" type="TextureButton" parent="Overlay/Buttons"]
+texture_filter = 1
+offset_left = 5.0
+offset_top = 0.0
+offset_right = 295.0
+offset_bottom = 97.0
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("3")
+texture_pressed = ExtResource("4")
+
+[node name="Menu" type="TextureButton" parent="Overlay/Buttons"]
+texture_filter = 1
+offset_left = 5.0
+offset_top = 123.0
+offset_right = 295.0
+offset_bottom = 220.0
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("5")
+texture_pressed = ExtResource("6")
+
+[node name="Home" type="TextureButton" parent="."]
+texture_filter = 1
+offset_right = 56.0
+offset_bottom = 56.0
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("7")
+texture_pressed = ExtResource("8")
